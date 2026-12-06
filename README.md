@@ -66,7 +66,7 @@ ufbt launch
 
 The USB protocol is in [flipper/README.md](flipper/README.md), the math in [web/src/core/README.md](web/src/core/README.md).
 
-Cloudflare Workers Builds deploys the interface on every push to `main`; GitHub Actions checks it on every push and pull request. The Flipper app is built by hand: Actions → Flipper app → Run workflow, optionally with a GitHub release.
+Cloudflare Workers Builds deploys the interface on every push to `main` (root directory `web`, no build command, deploy command `npx cf deploy`, preview command `npx cf previews deploy`). GitHub Actions only checks it, on every push and pull request. The Flipper app is built by hand: Actions → Flipper app → Run workflow, optionally with a GitHub release.
 
 ## License
 
