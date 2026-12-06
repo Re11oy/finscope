@@ -98,7 +98,7 @@ export function Toolbar() {
               { value: NONE, label: messages.none },
               ...triggerChannels.map(({ id }) => ({
                 value: id,
-                label: `${id} ${names[id] ?? ""}`,
+                label: names[id] && names[id] !== id ? `${id} ${names[id]}` : id,
               })),
             ]}
             onChange={(channel) =>

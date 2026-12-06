@@ -186,10 +186,12 @@ export function draw(
     line(frame, note.time, palette.note, [2, 3]);
     flag(frame, note.time, palette.text, `N${note.id}`);
   }
-  line(frame, markers.from, palette.white);
-  flag(frame, markers.from, palette.white, "A");
-  line(frame, markers.to, palette.white);
-  flag(frame, markers.to, palette.white, "B");
+  if (capture) {
+    line(frame, markers.from, palette.white);
+    flag(frame, markers.from, palette.white, "A");
+    line(frame, markers.to, palette.white);
+    flag(frame, markers.to, palette.white, "B");
+  }
   if (cursor !== null) {
     line(frame, cursor, palette.hover);
   }

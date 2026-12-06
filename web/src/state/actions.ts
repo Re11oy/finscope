@@ -137,7 +137,18 @@ export function switchDevice(device: Device): void {
   const renamed = Object.fromEntries(
     Object.entries(names).filter(([id, name]) => name !== defaults[id]),
   );
-  setState({ device, names: channelNames(device, renamed) });
+  setState({
+    device,
+    names: channelNames(device, renamed),
+    capture: null,
+    view: { from: 0, to: getState().settings.duration },
+    selection: null,
+    cursor: null,
+    notes: [],
+  });
+  if (device.kind === "demo") {
+    void start();
+  }
 }
 
 export function finishSetup(): void {

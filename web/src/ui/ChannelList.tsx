@@ -58,12 +58,10 @@ function Name({ channel }: { readonly channel: ChannelInfo }) {
 function Value({ channel, reading }: { readonly channel: ChannelInfo; readonly reading: Reading }) {
   const messages = useMessages();
   const atCursor = useValueAtCursor(channel);
+  const recorded = useStore((state) => state.capture !== null);
   const value = atCursor ?? reading.value;
-  return (
-    <span className="ml-2 min-w-[52px] text-right">
-      {channel.kind === "analog" ? formatVolts(value) : messages.levels[value]}
-    </span>
-  );
+  const text = channel.kind === "analog" ? formatVolts(value) : messages.levels[value];
+  return <span className="ml-2 min-w-[52px] text-right">{recorded ? text : "—"}</span>;
 }
 
 export function ChannelList() {

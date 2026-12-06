@@ -1,10 +1,18 @@
 import type { ReactNode } from "react";
+import type { Units } from "../core/format";
 import { formatFrequency, formatPercent, formatTime, formatVolts } from "../core/format";
 import { measureAnalog, measureDigital } from "../core/signal";
 import { useChannels, useMessages, useStore } from "../state/store";
 import { channelColor, palette } from "./palette";
 
 const DASH = "—";
+
+function markerValues(between: number | null, units: Units): readonly [string, string] {
+  if (between === null) {
+    return [DASH, DASH];
+  }
+  return [formatTime(between, units), between > 0 ? formatFrequency(1 / between, units) : DASH];
+}
 
 interface CardProps {
   readonly title: string;
@@ -36,7 +44,10 @@ export function Measurements() {
   const { units } = messages;
   const { capture, markers, selection, view, names, device } = useStore();
   const analogChannel = useChannels().find((channel) => channel.kind === "analog");
-  const between = Math.abs(markers.to - markers.from);
+  const [between, markerFrequency] = markerValues(
+    capture ? Math.abs(markers.to - markers.from) : null,
+    units,
+  );
 
   const selected = selection && capture?.traces[selection.channel];
   const digital =
@@ -54,8 +65,8 @@ export function Measurements() {
         title={messages.markers}
         color={palette.white}
         rows={[
-          [messages.between, formatTime(between, units)],
-          [messages.frequency, between > 0 ? formatFrequency(1 / between, units) : DASH],
+          [messages.between, between],
+          [messages.frequency, markerFrequency],
         ]}
       />
       <Card
