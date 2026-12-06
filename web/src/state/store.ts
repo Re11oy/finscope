@@ -65,6 +65,7 @@ export interface State {
   readonly cursor: number | null;
   readonly notes: readonly Note[];
   readonly log: readonly LogEntry[];
+  readonly agentSeen: number | null;
   readonly agentSet: readonly (keyof Settings)[];
 }
 
@@ -100,6 +101,7 @@ export const useStore = create<State>(() => ({
   cursor: null,
   notes: [],
   log: [],
+  agentSeen: null,
   agentSet: [],
 }));
 

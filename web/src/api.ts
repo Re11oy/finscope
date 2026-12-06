@@ -239,5 +239,10 @@ declare global {
 }
 
 export function installApi(): void {
-  window.finscope = api;
+  window.finscope = new Proxy(api, {
+    get(target, key) {
+      setState({ agentSeen: Date.now() });
+      return Reflect.get(target, key);
+    },
+  });
 }

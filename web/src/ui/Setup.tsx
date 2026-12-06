@@ -4,6 +4,7 @@ import { APP_URL } from "../links";
 import { finishSetup } from "../state/actions";
 import { useMessages, useStore } from "../state/store";
 import { AgentCommandBlock } from "./AgentCommand";
+import { clock, useAgentActivity } from "./AgentPanel";
 import type { Tone } from "./Connection";
 import { LinkButton, linkTone, Status } from "./Connection";
 import { iconProps } from "./controls";
@@ -39,6 +40,7 @@ export function Setup() {
   const link = useStore((state) => state.link);
   const app = useStore((state) => state.device.app);
   const connected = link === "connected";
+  const agent = useAgentActivity();
   const usb = link === "noApp" || link === "outdated" || connected;
   return (
     <div className="flex min-h-screen items-center justify-center px-7 py-10">
@@ -87,8 +89,12 @@ export function Setup() {
           <Row
             label={messages.agent}
             icon={<Bot {...iconProps} />}
-            tone="off"
-            status={messages.optional}
+            tone={agent.active ? "ok" : "off"}
+            status={
+              agent.last === null
+                ? messages.optional
+                : `${messages.lastAction} ${clock(agent.last)}`
+            }
             detail={<AgentCommandBlock />}
           />
         </div>

@@ -10,7 +10,7 @@ const TICK_MS = 1000;
 export const clock = (at: number): string => new Date(at).toTimeString().slice(0, 8);
 
 export function useAgentActivity(): { readonly last: number | null; readonly active: boolean } {
-  const last = useStore((state) => state.log.at(-1)?.at ?? null);
+  const last = useStore((state) => state.agentSeen);
   const [now, setNow] = useState(Date.now);
   useEffect(() => {
     const timer = setInterval(() => setNow(Date.now()), TICK_MS);
