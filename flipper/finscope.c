@@ -267,12 +267,13 @@ static void draw_cb(Canvas* c, void* ctx) {
     canvas_set_font(c, FontPrimary);
     canvas_draw_str(c, 2, 11, "Finscope");
     canvas_set_font(c, FontSecondary);
-    canvas_draw_str(c, 2, 24, "Open the Finscope page");
+    canvas_draw_str(c, 2, 22, "Open the Finscope page");
+    canvas_draw_str(c, 2, 32, "finscope.talaluev.me");
     snprintf(s, sizeof(s), "Captures: %lu", (unsigned long)app->captures);
-    canvas_draw_str(c, 2, 36, s);
+    canvas_draw_str(c, 2, 42, s);
     snprintf(s, sizeof(s), "Last: %lu events", (unsigned long)app->last_n);
-    canvas_draw_str(c, 2, 47, s);
-    canvas_draw_str(c, 2, 60, "C0=16 C1=15 C3=7 GND=18");
+    canvas_draw_str(c, 2, 52, s);
+    canvas_draw_str(c, 2, 62, "C0=16 C1=15 C3=7 GND=18");
 }
 static void input_cb(InputEvent* e, void* ctx) {
     furi_message_queue_put((FuriMessageQueue*)ctx, e, 0);

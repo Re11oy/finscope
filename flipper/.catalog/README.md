@@ -5,7 +5,7 @@ Logic analyzer and oscilloscope for Flipper Zero. The Flipper records edges on 8
 ## How to use
 
 - Start the app and connect the Flipper to a computer over USB.
-- Open the Finscope page in Chrome or Edge and press Capture.
+- Open https://finscope.talaluev.me in Chrome or Edge and press Capture.
 - Press Back to exit. The USB port returns to its normal mode.
 
 ## Pins

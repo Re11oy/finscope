@@ -1,6 +1,6 @@
 # Finscope app for Flipper Zero
 
-Install from [Flipper Apps](https://lab.flipper.net/apps/finscope). To build it yourself:
+The app sends captures to the page at [finscope.talaluev.me](https://finscope.talaluev.me). Install it from [Flipper Apps](https://lab.flipper.net/apps/finscope), or build it yourself:
 
 ```
 ufbt update

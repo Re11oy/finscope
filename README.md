@@ -1,6 +1,6 @@
 # Finscope
 
-Logic analyzer and oscilloscope for Flipper Zero, in the browser.
+Logic analyzer and oscilloscope for Flipper Zero, in the browser: **[finscope.talaluev.me](https://finscope.talaluev.me)**
 
 [![Interface](https://github.com/Re11oy/finscope/actions/workflows/interface.yml/badge.svg)](https://github.com/Re11oy/finscope/actions/workflows/interface.yml)
 [![Flipper app](https://github.com/Re11oy/finscope/actions/workflows/flipper-app.yml/badge.svg)](https://github.com/Re11oy/finscope/actions/workflows/flipper-app.yml)
@@ -26,7 +26,7 @@ What it does not do: inputs above 3.3 V, protocol decoding, a hardware trigger (
 - From [Flipper Apps](https://lab.flipper.net/apps/finscope): GPIO → Finscope.
 - Or take `finscope.fap` from [Releases](https://github.com/Re11oy/finscope/releases) and copy it to `apps/GPIO` on the SD card.
 
-Start the app, connect the Flipper over USB and open the page in Chrome or Edge (Web Serial). Back exits the app and gives the USB port back.
+Start the app, connect the Flipper over USB and open [finscope.talaluev.me](https://finscope.talaluev.me) in Chrome or Edge (Web Serial). Back exits the app and gives the USB port back.
 
 ## Pins
 
@@ -47,7 +47,7 @@ A0 and D7 share pin 2: the Analog switch picks one.
 
 ## Agent
 
-The page exposes `window.finscope`. The skill [skill/finscope/SKILL.md](skill/finscope/SKILL.md) is served next to the page at `finscope/SKILL.md`; the setup screen has a command to copy into the agent.
+The page exposes `window.finscope`. The skill [skill/finscope/SKILL.md](skill/finscope/SKILL.md) is served next to the page at [finscope.talaluev.me/finscope/SKILL.md](https://finscope.talaluev.me/finscope/SKILL.md); the setup screen has a command to copy into the agent.
 
 ## Development
 
