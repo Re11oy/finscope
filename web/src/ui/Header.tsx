@@ -5,6 +5,7 @@ import { useMessages, useStore } from "../state/store";
 import { useAgentActivity } from "./AgentPanel";
 import { LinkPill } from "./Connection";
 import { iconProps, Select } from "./controls";
+import { Logo } from "./Logo";
 
 const languageOptions = Object.entries(languages).map(([value, label]) => ({
   value: value as Language,
@@ -32,7 +33,7 @@ export function Header() {
     <header
       className={`flex h-[53px] items-center gap-5 border-b border-line2 pl-7 ${demo ? "pr-24" : "pr-7"}`}
     >
-      <div className="text-[26px] font-bold uppercase italic">Finscope</div>
+      <Logo className="text-[26px]" />
       <div className="text-mute">{messages.tagline}</div>
       <div className="flex-1" />
       <LinkPill />

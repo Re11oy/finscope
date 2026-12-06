@@ -9,6 +9,7 @@ import { LinkButton, linkTone, Status } from "./Connection";
 import { iconProps } from "./controls";
 import { FlipperScreen } from "./FlipperScreen";
 import { LanguageSelect } from "./Header";
+import { Logo } from "./Logo";
 
 interface RowProps {
   readonly label: string;
@@ -44,9 +45,7 @@ export function Setup() {
       <div className="flex w-full max-w-[720px] flex-col gap-6">
         <div className="flex items-end gap-5">
           <div>
-            <div className="text-[42px] leading-[1.25] font-bold text-white uppercase italic">
-              Finscope
-            </div>
+            <Logo className="text-[42px] leading-[1.25] text-white" />
             <div className="mt-2 text-sm text-mute">{messages.tagline}</div>
           </div>
           <div className="ml-auto">
