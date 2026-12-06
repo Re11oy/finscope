@@ -2,7 +2,7 @@
 
 Logic analyzer and oscilloscope for Flipper Zero, in the browser.
 
-[![Interface](https://github.com/Re11oy/finscope/actions/workflows/deploy.yml/badge.svg)](https://github.com/Re11oy/finscope/actions/workflows/deploy.yml)
+[![Interface](https://github.com/Re11oy/finscope/actions/workflows/interface.yml/badge.svg)](https://github.com/Re11oy/finscope/actions/workflows/interface.yml)
 [![Flipper app](https://github.com/Re11oy/finscope/actions/workflows/flipper-app.yml/badge.svg)](https://github.com/Re11oy/finscope/actions/workflows/flipper-app.yml)
 
 ![Finscope interface](docs/interface.png)
@@ -66,7 +66,7 @@ ufbt launch
 
 The USB protocol is in [flipper/README.md](flipper/README.md), the math in [web/src/core/README.md](web/src/core/README.md).
 
-Pushes to `main` deploy the interface to Cloudflare. The Flipper app is built by hand: Actions → Flipper app → Run workflow, optionally with a GitHub release.
+Cloudflare Workers Builds deploys the interface on every push to `main`; GitHub Actions checks it on every push and pull request. The Flipper app is built by hand: Actions → Flipper app → Run workflow, optionally with a GitHub release.
 
 ## License
 
