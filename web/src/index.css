@@ -1,0 +1,76 @@
+@import "tailwindcss";
+@import "@fontsource/inter/300.css";
+@import "@fontsource/inter/400.css";
+@import "@fontsource/inter/500.css";
+@import "@fontsource/inter/600.css";
+@import "@fontsource/inter/700.css";
+@import "@fontsource/inter/700-italic.css";
+
+@theme {
+  --font-sans: "Inter", system-ui, sans-serif;
+  --color-bg: #000;
+  --color-panel: #0a0a0a;
+  --color-panel2: #1b1b1b;
+  --color-panel3: #2a2a2a;
+  --color-hover: #333;
+  --color-line: rgb(83 83 83 / 0.2);
+  --color-line2: #2a2a2a;
+  --color-text: #d9d9d9;
+  --color-dim: rgb(217 217 217 / 0.67);
+  --color-mute: rgb(255 255 255 / 0.5);
+  --color-mute2: #6d6d6d;
+  --color-orange: #ff8200;
+  --color-green: #05ce78;
+  --color-red: #ff3c3c;
+  --radius-pill: 14px;
+  --radius-card: 10px;
+  --radius-action: 9px;
+}
+
+@font-face {
+  font-family: helvB08;
+  src: url("./fonts/helvb08.ttf") format("truetype");
+}
+
+@font-face {
+  font-family: HaxrCorp;
+  src: url("./fonts/haxrcorp-4089.woff2") format("woff2");
+}
+
+@layer base {
+  body {
+    @apply bg-bg font-sans text-[14px] leading-normal font-light text-text tabular-nums;
+  }
+  :root {
+    color-scheme: dark;
+  }
+  button {
+    @apply cursor-pointer;
+  }
+  :focus-visible {
+    outline: 1.5px solid currentcolor;
+    outline-offset: 0.2em;
+  }
+}
+
+@layer components {
+  .card {
+    @apply rounded-card border-2 border-line;
+    background-image: radial-gradient(200% 150% at 50% -15%, #131313 19.53%, #333 100%);
+  }
+  .heading {
+    @apply text-[18px] font-medium text-text;
+  }
+  .label {
+    @apply text-[14px] text-mute;
+  }
+  .pill {
+    @apply inline-flex items-center gap-1.5 rounded-pill bg-panel2 px-3 py-2 text-sm font-normal hover:bg-hover;
+  }
+  .card .pill {
+    @apply bg-panel3 hover:bg-hover;
+  }
+  .action {
+    @apply flex min-h-[51px] items-center gap-2.5 rounded-action bg-green/90 px-4 py-2 text-[18px] leading-[1.5] font-black tracking-[0.04em] text-[#222] uppercase hover:bg-green active:bg-[#04a862];
+  }
+}

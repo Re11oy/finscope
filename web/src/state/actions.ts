@@ -1,0 +1,139 @@
+import type { ExportFormat } from "../core/export";
+import { exportCapture } from "../core/export";
+import type { Capture, Span } from "../core/signal";
+import { appendCapture, pulseAt } from "../core/signal";
+import { clampView, zoomView } from "../core/view";
+import type { Device } from "../device/device";
+import type { Settings } from "./store";
+import { channelNames, SETUP_KEY, useStore, visibleChannels } from "./store";
+
+const ROLL_CHUNK = 0.05;
+const NOTE_ZOOM = 20;
+
+const { getState, setState } = useStore;
+
+let abort: AbortController | null = null;
+
+function show(capture: Capture): void {
+  const { view, markers } = getState();
+  const resized = view.to > capture.duration || getState().capture?.duration !== capture.duration;
+  setState({
+    capture,
+    view: resized ? { from: 0, to: capture.duration } : view,
+    markers: resized ? { from: capture.duration * 0.3, to: capture.duration * 0.32 } : markers,
+    selection: resized ? null : getState().selection,
+  });
+}
+
+async function record(signal: AbortSignal): Promise<void> {
+  const { settings } = getState();
+  if (settings.mode === "roll") {
+    setState({ run: "roll", capture: null });
+    let rolling: Capture | null = null;
+    while (!signal.aborted) {
+      const chunk = await getState().device.capture(
+        { duration: ROLL_CHUNK, trigger: null, preTrigger: 0, analog: settings.analog },
+        signal,
+      );
+      rolling = appendCapture(rolling, chunk, settings.duration);
+      show(rolling);
+    }
+    return;
+  }
+  do {
+    setState({ run: settings.mode === "repeat" ? "repeat" : "waiting" });
+    show(await getState().device.capture(settings, signal));
+  } while (settings.mode === "repeat" && !signal.aborted);
+}
+
+export async function start(): Promise<void> {
+  stop();
+  const controller = new AbortController();
+  abort = controller;
+  try {
+    await record(controller.signal);
+  } catch (error) {
+    if (!controller.signal.aborted) {
+      throw error;
+    }
+  } finally {
+    if (abort === controller) {
+      abort = null;
+      setState({ run: "idle" });
+    }
+  }
+}
+
+export function stop(): void {
+  abort?.abort();
+  abort = null;
+  setState({ run: "idle" });
+}
+
+export function configure(patch: Partial<Settings>, byAgent = false): void {
+  stop();
+  const keys = Object.keys(patch) as (keyof Settings)[];
+  const others = getState().agentSet.filter((key) => !keys.includes(key));
+  setState({
+    settings: { ...getState().settings, ...patch },
+    agentSet: byAgent ? [...others, ...keys] : others,
+  });
+  const { trigger } = getState().settings;
+  if (trigger && !visibleChannels(getState()).some(({ id }) => id === trigger.channel)) {
+    setState({ settings: { ...getState().settings, trigger: null } });
+  }
+}
+
+const captureDuration = (): number => getState().capture?.duration ?? getState().settings.duration;
+
+export const setView = (view: Span): void => setState({ view: clampView(view, captureDuration()) });
+
+export const fitView = (): void => setView({ from: 0, to: captureDuration() });
+
+export function zoomBy(factor: number, anchor?: number): void {
+  const { view } = getState();
+  const center = anchor ?? (view.from + view.to) / 2;
+  setState({ view: zoomView(view, factor, center, captureDuration()) });
+}
+
+export const setMarkers = (markers: Span): void => setState({ markers });
+
+export function selectPulse(channel: string, time: number): void {
+  const capture = getState().capture;
+  const trace = capture?.traces[channel];
+  if (capture && trace?.kind === "digital") {
+    const pulse = pulseAt(trace, time, capture.duration);
+    setState({ selection: { channel, ...pulse }, markers: pulse });
+  }
+}
+
+export const rename = (channel: string, name: string): void =>
+  setState({ names: { ...getState().names, [channel]: name.trim() || channel } });
+
+export function focusNote(time: number): void {
+  const span = captureDuration() / NOTE_ZOOM;
+  setView({ from: time - span / 2, to: time + span / 2 });
+}
+
+export function download(format: ExportFormat): void {
+  const { capture, names } = getState();
+  if (!capture) {
+    return;
+  }
+  const url = URL.createObjectURL(new Blob([exportCapture(capture, names, format)]));
+  const link = document.createElement("a");
+  link.href = url;
+  link.download = `finscope.${format}`;
+  link.click();
+  URL.revokeObjectURL(url);
+}
+
+export function switchDevice(device: Device): void {
+  stop();
+  setState({ device, names: channelNames(device, getState().names) });
+}
+
+export function finishSetup(): void {
+  localStorage.setItem(SETUP_KEY, "done");
+  setState({ setup: false });
+}
