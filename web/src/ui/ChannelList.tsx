@@ -4,7 +4,7 @@ import { formatVolts } from "../core/format";
 import { levelAt, voltageAt } from "../core/signal";
 import type { ChannelInfo, Device, Reading } from "../device/device";
 import { rename } from "../state/actions";
-import { useChannels, useDevice, useMessages, useStore } from "../state/store";
+import { useDevice, useMessages, useStore, useTracks } from "../state/store";
 import { iconProps } from "./controls";
 import { layoutRows, RULER } from "./layout";
 import { channelColor } from "./palette";
@@ -70,7 +70,7 @@ export function ChannelList() {
   const messages = useMessages();
   const device = useDevice();
   const live = useLive(device);
-  const rows = layoutRows(useChannels());
+  const rows = layoutRows(useTracks());
   return (
     <div className="border-r border-line2">
       <div

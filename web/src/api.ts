@@ -56,6 +56,13 @@ function checkTrigger(trigger: Trigger): void {
   }
 }
 
+function checkHidden(hidden: unknown): void {
+  const ids = device().channels.map(({ id }) => id);
+  if (hidden !== undefined && !(Array.isArray(hidden) && hidden.every((id) => ids.includes(id)))) {
+    fail(`hidden must be a list of channel ids: ${ids.join(", ")}`);
+  }
+}
+
 function checkSettings(patch: Partial<Settings>): void {
   if (patch.mode !== undefined && !MODES.includes(patch.mode)) {
     fail(`mode must be one of ${MODES.join(", ")}`);
@@ -75,6 +82,7 @@ function checkSettings(patch: Partial<Settings>): void {
   if (patch.trigger) {
     checkTrigger(patch.trigger);
   }
+  checkHidden(patch.hidden);
 }
 
 function readTrace(trace: Trace, span: Span) {
@@ -108,6 +116,7 @@ function state() {
     channels: visibleChannels(getState()).map((channel) => ({
       ...channel,
       name: names[channel.id] ?? channel.id,
+      hidden: settings.hidden.includes(channel.id),
       connected: live[channel.id] !== null,
       value: live[channel.id]?.value ?? null,
     })),

@@ -7,8 +7,21 @@ type Names = Readonly<Record<string, string>>;
 
 const edgeArrow = { rise: "↑", fall: "↓" } as const;
 
+function describeHidden(
+  hidden: readonly string[] | undefined,
+  messages: Messages,
+  names: Names,
+): string {
+  if (!hidden) {
+    return "";
+  }
+  return hidden.length === 0
+    ? messages.showAll
+    : `${messages.log.hidden} ${hidden.map((id) => names[id] ?? id).join(", ")}`;
+}
+
 function describeSettings(patch: Partial<Settings>, messages: Messages, names: Names): string {
-  const { trigger, duration, mode, preTrigger, analog } = patch;
+  const { trigger, duration, mode, preTrigger, analog, hidden } = patch;
   const parts = [
     trigger === null && `${messages.trigger} ${messages.none}`,
     trigger &&
@@ -17,6 +30,7 @@ function describeSettings(patch: Partial<Settings>, messages: Messages, names: N
     mode && messages.modes[mode],
     preTrigger !== undefined && `${messages.preTrigger} ${formatPercent(preTrigger)}`,
     analog !== undefined && `${messages.analog} ${messages.switch[analog ? "on" : "off"]}`,
+    describeHidden(hidden, messages, names),
   ];
   return parts.filter(Boolean).join(" · ") || messages.log.unchanged;
 }

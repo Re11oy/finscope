@@ -14,6 +14,7 @@ export interface Settings {
   readonly trigger: Trigger | null;
   readonly preTrigger: number;
   readonly analog: boolean;
+  readonly hidden: readonly string[];
 }
 
 export interface Selection extends Span {
@@ -91,6 +92,7 @@ export const useStore = create<State>(() => ({
     trigger: { channel: "D2", edge: "fall" },
     preTrigger: 0.2,
     analog: true,
+    hidden: [],
   },
   names: channelNames(demoDevice),
   run: "idle",
@@ -116,4 +118,13 @@ export function useChannels(): readonly ChannelInfo[] {
   const device = useDevice();
   const analog = useStore((state) => state.settings.analog);
   return useMemo(() => shownChannels(device, analog), [device, analog]);
+}
+
+export function useTracks(): readonly ChannelInfo[] {
+  const channels = useChannels();
+  const hidden = useStore((state) => state.settings.hidden);
+  return useMemo(
+    () => channels.filter((channel) => !hidden.includes(channel.id)),
+    [channels, hidden],
+  );
 }

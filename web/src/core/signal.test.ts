@@ -1,6 +1,7 @@
 import { describe, expect, it } from "vitest";
 import type { AnalogTrace, Capture, DigitalTrace } from "./signal";
 import {
+  activeChannels,
   appendCapture,
   findEdge,
   levelAt,
@@ -132,6 +133,18 @@ describe("appendCapture", () => {
 describe("totalEdges", () => {
   it("counts digital edges only", () => {
     expect(totalEdges({ duration: 1, trigger: null, traces: { D0: square, A0: ramp } })).toBe(6);
+  });
+});
+
+describe("activeChannels", () => {
+  it("keeps analog traces and digital traces with edges", () => {
+    const flat: DigitalTrace = { kind: "digital", initial: 1, edges: [] };
+    const capture: Capture = {
+      duration: 7,
+      trigger: null,
+      traces: { A0: ramp, D0: square, D1: flat },
+    };
+    expect(activeChannels(capture)).toEqual(["A0", "D0"]);
   });
 });
 

@@ -1,7 +1,7 @@
 import type { ExportFormat } from "../core/export";
 import { exportCapture } from "../core/export";
 import type { Capture, Span } from "../core/signal";
-import { appendCapture, pulseAt } from "../core/signal";
+import { activeChannels, appendCapture, pulseAt } from "../core/signal";
 import { clampView, zoomView } from "../core/view";
 import type { Device } from "../device/device";
 import type { Settings } from "./store";
@@ -71,7 +71,9 @@ export function stop(): void {
 }
 
 export function configure(patch: Partial<Settings>, byAgent = false): void {
-  stop();
+  if (Object.keys(patch).some((key) => key !== "hidden")) {
+    stop();
+  }
   const keys = Object.keys(patch) as (keyof Settings)[];
   const others = getState().agentSet.filter((key) => !keys.includes(key));
   setState({
@@ -141,4 +143,24 @@ export function switchDevice(device: Device): void {
 export function finishSetup(): void {
   localStorage.setItem(SETUP_KEY, "done");
   setState({ setup: false });
+}
+
+export function toggleHidden(channel: string): void {
+  const { hidden } = getState().settings;
+  configure({
+    hidden: hidden.includes(channel) ? hidden.filter((id) => id !== channel) : [...hidden, channel],
+  });
+}
+
+export function showOnlyActive(): void {
+  const { capture } = getState();
+  const active = capture ? activeChannels(capture) : [];
+  configure({
+    hidden:
+      active.length === 0
+        ? []
+        : visibleChannels(getState())
+            .map(({ id }) => id)
+            .filter((id) => !active.includes(id)),
+  });
 }

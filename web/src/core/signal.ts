@@ -198,3 +198,8 @@ export function withTrigger(
   const time = trace?.kind === "digital" ? findEdge(trace, edge, from) : null;
   return time === null ? null : { ...capture, trigger: time };
 }
+
+export const activeChannels = (capture: Capture): string[] =>
+  Object.entries(capture.traces)
+    .filter(([, trace]) => trace.kind === "analog" || trace.edges.length > 0)
+    .map(([id]) => id);

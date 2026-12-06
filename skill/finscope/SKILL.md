@@ -20,8 +20,8 @@ All times are seconds from the start of the capture. Voltages are volts. Calls t
 
 | Call | What it does |
 | --- | --- |
-| `finscope.state()` | Device (`kind`, `link`, `name`, `app`), limits (`analog` says whether the device has the analog input), channels shown now (`id`, `name`, `port`, `pin`, `connected`, live `value`), settings, current capture summary, view, markers, notes. |
-| `finscope.configure({ mode, duration, trigger, preTrigger, analog })` | Change any subset. `analog`: `true` records `A0` on pin 2 and hides `D7` (same pin), `false` does the opposite. `mode`: `single`, `repeat`, `roll`. `duration`: one of `state().limits.durations`. `trigger`: `{ channel, edge }` with `edge` `rise` or `fall`, or `null` to start at once. `preTrigger`: share of the capture kept before the trigger, 0 to 0.5. |
+| `finscope.state()` | Device (`kind`, `link`, `name`, `app`), limits (`analog` says whether the device has the analog input), channels of the device (`id`, `name`, `port`, `pin`, `connected`, live `value`, `hidden`), settings, current capture summary, view, markers, notes. |
+| `finscope.configure({ mode, duration, trigger, preTrigger, analog, hidden })` | Change any subset. `analog`: `true` records `A0` on pin 2 and hides `D7` (same pin), `false` does the opposite. `mode`: `single`, `repeat`, `roll`. `duration`: one of `state().limits.durations`. `trigger`: `{ channel, edge }` with `edge` `rise` or `fall`, or `null` to start at once. `preTrigger`: share of the capture kept before the trigger, 0 to 0.5. `hidden`: channel ids not drawn for the person, for example `["D4", "D5"]`; hidden channels are still recorded, measured and exported. |
 | `await finscope.capture()` | Record once with the current settings (mode must be `single`). Resolves with `{ duration, trigger, edges }`. With a trigger it waits until the edge happens. |
 | `finscope.stop()` | Stop a running or waiting capture. |
 | `finscope.measure({ from, to })` | Per channel. Digital: `pulses`, `period`, `frequency`, `duty`. Analog: `min`, `max`, `peakToPeak`, `mean`, `rms`. The span is optional. |

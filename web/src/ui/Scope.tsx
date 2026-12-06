@@ -3,7 +3,7 @@ import { useEffect, useMemo, useRef, useState } from "react";
 import type { Span } from "../core/signal";
 import { panView, timeToX, xToTime } from "../core/view";
 import { selectPulse, setMarkers, zoomBy } from "../state/actions";
-import { useChannels, useMessages, useStore } from "../state/store";
+import { useMessages, useStore, useTracks } from "../state/store";
 import { draw } from "./draw";
 import type { Row } from "./layout";
 import { layoutRows, RULER } from "./layout";
@@ -30,7 +30,7 @@ export function Scope() {
   const state = useStore();
   const { units } = useMessages();
   const duration = state.capture?.duration ?? state.settings.duration;
-  const channels = useChannels();
+  const channels = useTracks();
   const rows = useMemo(() => layoutRows(channels), [channels]);
   const height = rows.at(-1)?.bottom ?? RULER;
 

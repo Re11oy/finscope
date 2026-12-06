@@ -1,3 +1,4 @@
+import { Check } from "lucide-react";
 import type { ReactNode } from "react";
 import { useEffect, useId, useRef, useState } from "react";
 
@@ -5,6 +6,7 @@ interface Option<Value> {
   readonly value: Value;
   readonly label: string;
   readonly icon?: ReactNode;
+  readonly checked?: boolean;
 }
 
 interface ChoiceProps<Value> {
@@ -50,6 +52,7 @@ interface DropdownProps<Value> {
   readonly value?: Value;
   readonly options: readonly Option<Value>[];
   readonly onChange: (value: Value) => void;
+  readonly keepOpen?: boolean;
 }
 
 function optionClass(selected: boolean, active: boolean): string {
@@ -66,6 +69,7 @@ export function Dropdown<Value extends string>({
   value,
   options,
   onChange,
+  keepOpen = false,
 }: DropdownProps<Value>) {
   const id = useId();
   const root = useRef<HTMLDivElement>(null);
@@ -95,7 +99,9 @@ export function Dropdown<Value extends string>({
   };
   const pick = (index: number) => {
     const option = options[index];
-    hide();
+    if (!keepOpen) {
+      hide();
+    }
     if (option) {
       onChange(option.value);
     }
@@ -176,10 +182,14 @@ export function Dropdown<Value extends string>({
               role="option"
               tabIndex={-1}
               aria-selected={option.value === value}
-              className={`cursor-pointer rounded-lg p-2 text-[14px] leading-[22.4px] font-normal whitespace-nowrap ${optionClass(option.value === value, index === active)}`}
+              className={`flex cursor-pointer items-center gap-2 rounded-lg p-2 text-[14px] leading-[22.4px] font-normal whitespace-nowrap ${optionClass(option.value === value, index === active)}`}
               data-index={index}
               onMouseEnter={() => setActive(index)}
             >
+              {option.checked !== undefined && (
+                <Check {...iconProps} className={option.checked ? "" : "invisible"} />
+              )}
+              {option.icon}
               {option.label}
             </div>
           ))}

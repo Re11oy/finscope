@@ -18,6 +18,8 @@ Measurements over a span `[from, to)`:
 
 Analog traces are evenly spaced samples. A value between samples is linear interpolation. Over a span: min, max, peak to peak = `max − min`, mean = `Σv / n`, RMS = `√(Σv² / n)`.
 
+A channel is active in a capture when it is analog or has at least one edge.
+
 Roll mode joins chunks on one time axis and drops the oldest part, carrying the level across the cut.
 
 References to compare against: sigrok `libsigrokdecode` decoders `timing` (period, frequency) and `pwm` (duty cycle); Scopy and OpenHantek for the analog statistics.
