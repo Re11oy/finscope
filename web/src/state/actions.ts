@@ -130,7 +130,12 @@ export function download(format: ExportFormat): void {
 
 export function switchDevice(device: Device): void {
   stop();
-  setState({ device, names: channelNames(device, getState().names) });
+  const { device: previous, names } = getState();
+  const defaults = channelNames(previous);
+  const renamed = Object.fromEntries(
+    Object.entries(names).filter(([id, name]) => name !== defaults[id]),
+  );
+  setState({ device, names: channelNames(device, renamed) });
 }
 
 export function finishSetup(): void {
