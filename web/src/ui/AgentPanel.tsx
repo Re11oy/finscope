@@ -1,4 +1,4 @@
-import { useEffect, useState } from "react";
+import { useEffect, useLayoutEffect, useRef, useState } from "react";
 import { focusNote, setView } from "../state/actions";
 import { useMessages, useStore } from "../state/store";
 import { CopyAgentCommand } from "./AgentCommand";
@@ -25,6 +25,13 @@ export function AgentPanel() {
   const notes = useStore((state) => state.notes);
   const names = useStore((state) => state.names);
   const { last } = useAgentActivity();
+  const list = useRef<HTMLDivElement>(null);
+  const pinned = useRef(true);
+  useLayoutEffect(() => {
+    if (list.current && pinned.current && log.length > 0) {
+      list.current.scrollTop = list.current.scrollHeight;
+    }
+  }, [log.length]);
   return (
     <aside className="card sticky top-5 flex flex-col gap-3.5 px-4.5 py-4">
       <div className="flex flex-wrap items-center justify-between gap-3">
@@ -37,7 +44,13 @@ export function AgentPanel() {
         <CopyAgentCommand />
       </div>
       {log.length > 0 && (
-        <div className="flex max-h-72 flex-col gap-[7px] overflow-y-auto border-y border-line2 py-3">
+        <div
+          ref={list}
+          onScroll={({ currentTarget: { scrollHeight, scrollTop, clientHeight } }) => {
+            pinned.current = scrollHeight - scrollTop - clientHeight < 8;
+          }}
+          className="flex max-h-72 flex-col gap-[7px] overflow-y-auto border-y border-line2 py-3"
+        >
           {log.map((entry) => (
             <button
               key={`${entry.at}${JSON.stringify(entry.event)}`}
