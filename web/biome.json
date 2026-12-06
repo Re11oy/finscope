@@ -1,7 +1,7 @@
 {
   "$schema": "./node_modules/@biomejs/biome/configuration_schema.json",
   "files": {
-    "includes": ["**", "!dist"]
+    "includes": ["**", "!dist", "!.cloudflare"]
   },
   "formatter": {
     "indentStyle": "space",
@@ -72,7 +72,7 @@
   },
   "overrides": [
     {
-      "includes": ["vite.config.ts"],
+      "includes": ["vite.config.ts", "cloudflare.config.ts"],
       "linter": {
         "rules": {
           "style": {

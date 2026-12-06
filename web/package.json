@@ -23,11 +23,13 @@
   },
   "devDependencies": {
     "@biomejs/biome": "^2.6.10",
+    "@cloudflare/vite-plugin": "^2.0.0-rc.0",
     "@tailwindcss/vite": "^4.3.5",
     "@types/react": "^19.3.3",
     "@types/react-dom": "^19.3.0",
     "@types/w3c-web-serial": "^1.0.9",
     "@vitejs/plugin-react": "^6.3.1",
+    "cf": "^1.0.0-rc.7",
     "tailwindcss": "^4.3.5",
     "typescript": "^7.0.2",
     "vite": "^8.4.1",
