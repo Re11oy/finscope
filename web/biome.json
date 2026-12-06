@@ -1,5 +1,6 @@
 {
   "$schema": "./node_modules/@biomejs/biome/configuration_schema.json",
+  "plugins": ["./lint/no-comments.js"],
   "files": {
     "includes": ["**", "!dist", "!.cloudflare"]
   },

@@ -9,9 +9,8 @@
     "build": "tsc --noEmit && vite build",
     "preview": "vite preview",
     "test": "vitest run",
-    "lint": "biome check . && tsc --noEmit && npm run lint:comments",
+    "lint": "biome check . && tsc --noEmit",
     "format": "biome check --write .",
-    "lint:comments": "! grep -rnE '(^|[^:])//|/\\*' src",
     "check": "npm run lint && npm test && vite build"
   },
   "dependencies": {
