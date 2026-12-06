@@ -2,20 +2,74 @@
 
 Logic analyzer and oscilloscope for Flipper Zero, in the browser.
 
-- `web` is the interface. It runs on a built-in demo signal until the Flipper app is connected.
-- `flipper` is the app for Flipper Zero.
-- `skill/finscope` teaches an AI agent to drive the interface.
+[![Interface](https://github.com/Re11oy/finscope/actions/workflows/deploy.yml/badge.svg)](https://github.com/Re11oy/finscope/actions/workflows/deploy.yml)
+[![Flipper app](https://github.com/Re11oy/finscope/actions/workflows/flipper-app.yml/badge.svg)](https://github.com/Re11oy/finscope/actions/workflows/flipper-app.yml)
+
+![Finscope interface](docs/interface.png)
+
+The Flipper records its GPIO pins and sends them over USB. The web page draws the signals, measures them and exports them. An AI agent can drive the same page.
+
+## What it does
+
+- 8 digital channels with edge timestamps at CPU clock resolution (64 MHz).
+- 1 analog input, 0 to 2.5 V on pin 2, up to 20 kHz.
+- Captures of 10 ms, 100 ms or 1 s, up to 10 000 edges each.
+- Single, repeat and roll modes; trigger on a rising or falling edge of any digital channel, with pre-trigger.
+- Markers, pulse measurements, analog statistics, notes on the timeline.
+- Export to VCD (PulseView, GTKWave, Surfer), CSV and JSON.
+- A demo signal when no Flipper is connected.
+
+What it does not do: inputs above 3.3 V, protocol decoding, a hardware trigger (the page finds the edge in each recording and records again until it is there).
+
+## Install the app
+
+- From [Flipper Apps](https://lab.flipper.net/apps/finscope): GPIO → Finscope.
+- Or take `finscope.fap` from [Releases](https://github.com/Re11oy/finscope/releases) and copy it to `apps/GPIO` on the SD card.
+
+Start the app, connect the Flipper over USB and open the page in Chrome or Edge (Web Serial). Back exits the app and gives the USB port back.
+
+## Pins
+
+| Channel | Port | Pin |
+| --- | --- | --- |
+| A0 (analog) | PA7 | 2 |
+| D0 | PC0 | 16 |
+| D1 | PC1 | 15 |
+| D2 | PC3 | 7 |
+| D3 | PB2 | 6 |
+| D4 | PB3 | 5 |
+| D5 | PA4 | 4 |
+| D6 | PA6 | 3 |
+| D7 | PA7 | 2 |
+| GND | | 8, 11, 18 |
+
+A0 and D7 share pin 2: the Analog switch picks one.
+
+## Agent
+
+The page exposes `window.finscope`. The skill [skill/finscope/SKILL.md](skill/finscope/SKILL.md) is served next to the page at `finscope/SKILL.md`; the setup screen has a command to copy into the agent.
+
+## Development
 
 ```
 cd web
 npm install
 npm run dev
+npm run check
 ```
 
-`npm run check` runs lint, types, tests and the build.
+```
+cd flipper
+ufbt
+ufbt launch
+```
+
+The USB protocol is in [flipper/README.md](flipper/README.md), the math in [web/src/core/README.md](web/src/core/README.md).
+
+Pushes to `main` deploy the interface to Cloudflare. The Flipper app is built by hand: Actions → Flipper app → Run workflow, optionally with a GitHub release.
 
 ## License
 
-- Code: MIT, see `LICENSE`.
-- Flipper screen fonts in `web/src/fonts` are not MIT; they keep their authors' licenses, see `web/src/fonts/NOTICE.md`: helvB08 (file from cdn.flipper.net, FontStruct Non-Commercial License inside) and HaxrCorp 4089 by sahwar (Creative Commons Attribution Share Alike).
+- Code: MIT, see [LICENSE](LICENSE).
+- Flipper screen fonts in `web/src/fonts` keep their authors' licenses, see [NOTICE.md](web/src/fonts/NOTICE.md): helvB08 (FontStruct Non-Commercial License) and HaxrCorp 4089 by sahwar (CC BY-SA).
 - Interface icons: Lucide, ISC license.

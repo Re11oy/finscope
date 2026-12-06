@@ -1,5 +1,7 @@
 # Finscope app for Flipper Zero
 
+Install from [Flipper Apps](https://lab.flipper.net/apps/finscope). To build it yourself:
+
 ```
 ufbt update
 ufbt

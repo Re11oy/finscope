@@ -5,12 +5,12 @@
 #include <cli/cli_vcp.h>
 #include <stm32wbxx.h>
 
-#define VCP_CH       0
-#define PKT          64
-#define MAX_RECORDS  10000
-#define MAX_DUR_MS   1000
-#define MAX_SAMPLES  8192
-#define ANALOG_HZ    20000
+#define VCP_CH      0
+#define PKT         64
+#define MAX_RECORDS 10000
+#define MAX_DUR_MS  1000
+#define MAX_SAMPLES 8192
+#define ANALOG_HZ   20000
 
 typedef enum {
     EvtRx = (1 << 0),

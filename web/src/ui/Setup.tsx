@@ -1,5 +1,6 @@
-import { Bot, Globe, Package, Usb } from "lucide-react";
+import { Bot, ExternalLink, Globe, Package, Usb } from "lucide-react";
 import type { ReactNode } from "react";
+import { APP_URL } from "../links";
 import { finishSetup } from "../state/actions";
 import { useMessages, useStore } from "../state/store";
 import { AgentCommandBlock } from "./AgentCommand";
@@ -75,7 +76,14 @@ export function Setup() {
               connected ? `${messages.appStatus.connected} · v${app}` : messages.appStatus[link]
             }
           >
-            <FlipperScreen />
+            {connected ? (
+              <FlipperScreen />
+            ) : (
+              <a href={APP_URL} target="_blank" rel="noreferrer" className="pill">
+                <ExternalLink {...iconProps} />
+                Flipper Apps
+              </a>
+            )}
           </Row>
           <Row
             label={messages.agent}

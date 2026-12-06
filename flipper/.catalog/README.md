@@ -1,6 +1,6 @@
 # Finscope
 
-Logic analyzer for Flipper Zero. The Flipper records edges on 8 GPIO pins with precise timestamps and sends them over USB to the Finscope web page, which draws and measures the signals.
+Logic analyzer and oscilloscope for Flipper Zero. The Flipper records edges on 8 GPIO pins with precise timestamps and the voltage on pin 2, and sends them over USB to the Finscope web page, which draws and measures the signals.
 
 ## How to use
 
@@ -10,6 +10,7 @@ Logic analyzer for Flipper Zero. The Flipper records edges on 8 GPIO pins with p
 
 ## Pins
 
+- A0 (analog, 0 to 2.5 V): PA7, pin 2, shared with D7
 - D0: PC0, pin 16
 - D1: PC1, pin 15
 - D2: PC3, pin 7

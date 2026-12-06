@@ -1,5 +1,6 @@
 import { formatTime } from "../core/format";
 import { totalEdges } from "../core/signal";
+import { APP_URL } from "../links";
 import { useDevice, useMessages, useStore } from "../state/store";
 
 export function StatusBar() {
@@ -39,7 +40,10 @@ export function StatusBar() {
         </b>
       </span>
       <span className="ml-auto text-mute2">
-        {messages.firmware} {device.firmware} · {messages.flipperApp} {device.app}
+        {messages.firmware} {device.firmware} ·{" "}
+        <a href={APP_URL} target="_blank" rel="noreferrer" className="hover:text-text">
+          {messages.flipperApp} {device.app}
+        </a>
       </span>
     </footer>
   );

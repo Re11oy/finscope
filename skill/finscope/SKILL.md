@@ -11,7 +11,7 @@ Finscope is a web page that shows what a Flipper Zero sees on its GPIO pins. You
 
 1. Open the Finscope page in a browser you can run JavaScript in. The skill is served next to the page at `finscope/SKILL.md`; locally run `npm run dev` in `web` and open `http://localhost:5173`.
 2. Run `finscope.state()`. If it returns an object, you are connected to the page.
-3. `state().device.kind` is `"demo"` (a built-in test signal) or `"flipper"` (a real Flipper Zero). `state().device.link` says why there is no Flipper: `idle` (not connected), `noApp` (the Finscope app is not running on Flipper: Apps → GPIO → Finscope), `outdated` (update the app), `unsupported` (the browser has no Web Serial, use Chrome or Edge).
+3. `state().device.kind` is `"demo"` (a built-in test signal) or `"flipper"` (a real Flipper Zero). `state().device.link` says why there is no Flipper: `idle` (not connected), `noApp` (the Finscope app is not running on Flipper: Apps → GPIO → Finscope; it installs from https://lab.flipper.net/apps/finscope), `outdated` (update the app from the same place), `unsupported` (the browser has no Web Serial, use Chrome or Edge).
 4. Only a person can pick the USB port. If you need real signals and the device is the demo, ask the person to click Connect Flipper once. After that the page reconnects on its own.
 
 All times are seconds from the start of the capture. Voltages are volts. Calls throw an `Error` whose message says what to fix.

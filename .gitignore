@@ -1,5 +1,10 @@
 node_modules
 dist
 .ufbt
+.cloudflare
+.wrangler
+.dev.vars*
+.env*
 flipper/.vscode
 web/.screenshots
+flipper/.clang-format
