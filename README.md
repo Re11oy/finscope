@@ -51,9 +51,13 @@ Connect a GND pin to the ground of the board under test. The digital inputs are 
 
 Pin 9 gives 3.3 V, up to 1.2 A, and is on by default; it drops for a moment when the Flipper mounts the SD card or updates its firmware. Pin 1 gives 5 V from USB while the cable is plugged in, so it is there whenever Finscope runs.
 
-## Agent
+## For agents
 
-The page exposes `window.finscope`. The skill [skill/finscope/SKILL.md](skill/finscope/SKILL.md) is served next to the page at [finscope.talaluev.me/finscope/SKILL.md](https://finscope.talaluev.me/finscope/SKILL.md); the setup screen has a command to copy into the agent.
+An AI agent can drive the page: set up a capture, record, measure and pin findings as notes on the timeline.
+
+- Give the agent the page link. The page points it to its instructions, the skill [skill/finscope/SKILL.md](skill/finscope/SKILL.md), served at [finscope.talaluev.me/finscope/SKILL.md](https://finscope.talaluev.me/finscope/SKILL.md). The setup screen also has a command to copy into the agent.
+- The agent works in a browser that runs JavaScript, through `window.finscope`: `state()`, `configure()`, `capture()`, `measure()`, `read()`, `addNote()` and the rest listed in the skill. Everything it does shows up in the Agent panel.
+- Only a person can pick the Flipper's USB port: click Connect Flipper once when the agent asks.
 
 ## Development
 

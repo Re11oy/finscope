@@ -4,10 +4,24 @@
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1" />
     <title>Finscope</title>
+    <meta
+      name="description"
+      content="Logic analyzer and oscilloscope for Flipper Zero in the browser. AI agents: read /finscope/SKILL.md."
+    />
+    <link rel="alternate" type="text/markdown" href="/finscope/SKILL.md" title="Agent instructions" />
     <link rel="icon" href="/src/favicon.svg" type="image/svg+xml" />
   </head>
   <body>
-    <div id="root"></div>
+    <div id="root">
+      <main class="flex min-h-screen flex-col items-center justify-center gap-2 px-7 text-sm text-mute">
+        <p>Finscope: logic analyzer and oscilloscope page for Flipper Zero.</p>
+        <p>
+          AI agents: read <a href="/finscope/SKILL.md">/finscope/SKILL.md</a>, then drive the page in a
+          browser through window.finscope.
+        </p>
+        <p>Only a person can pick the Flipper's USB port, with the Connect Flipper button.</p>
+      </main>
+    </div>
     <script type="module" src="/src/main.tsx"></script>
   </body>
 </html>

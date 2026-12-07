@@ -123,19 +123,21 @@ export function App() {
     <div className="flex min-h-screen flex-col">
       <DemoRibbon />
       <Header />
-      <main
-        className={`grid flex-1 items-start gap-5 px-7 py-5 ${
-          agentOpen ? "xl:grid-cols-[minmax(0,1fr)_340px]" : ""
-        }`}
-      >
-        <section className="flex min-w-0 flex-col gap-5">
-          <Toolbar />
-          <Signals />
-          <Measurements />
-        </section>
-        {agentOpen && <AgentPanel />}
+      <main className="flex flex-1 flex-col">
+        <div
+          className={`grid flex-1 items-start gap-5 px-7 py-5 ${
+            agentOpen ? "xl:grid-cols-[minmax(0,1fr)_340px]" : ""
+          }`}
+        >
+          <section className="flex min-w-0 flex-col gap-5">
+            <Toolbar />
+            <Signals />
+            <Measurements />
+          </section>
+          {agentOpen && <AgentPanel />}
+        </div>
+        <StatusBar />
       </main>
-      <StatusBar />
     </div>
   );
 }
