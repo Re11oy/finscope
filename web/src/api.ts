@@ -22,6 +22,14 @@ const { getState, setState } = useStore;
 const device = () => getState().device;
 
 const MODES: readonly Mode[] = ["single", "repeat", "roll"];
+const SETTINGS: readonly (keyof Settings)[] = [
+  "mode",
+  "duration",
+  "trigger",
+  "preTrigger",
+  "analog",
+  "hidden",
+];
 const FORMATS: readonly ExportFormat[] = ["vcd", "csv", "json"];
 
 function fail(message: string): never {
@@ -52,6 +60,13 @@ let lastNote = 0;
 function noteIndex(id: number): number {
   const index = getState().notes.findIndex((note) => note.id === id);
   return index < 0 ? fail(`unknown note ${id}`) : index;
+}
+
+function checkSetUp(): void {
+  const missing = SETTINGS.filter((key) => !getState().agentSet.includes(key));
+  if (missing.length > 0) {
+    fail(`set up this experiment first: configure() every setting, missing ${missing.join(", ")}`);
+  }
 }
 
 function checkTrigger(trigger: Trigger): void {
@@ -167,7 +182,7 @@ const api = {
         ([key, value]) => JSON.stringify(value) !== JSON.stringify(before[key as keyof Settings]),
       ),
     );
-    actions.configure(changed, true);
+    actions.configure(patch, true);
     log({ kind: "configure", patch: changed });
     return getState().settings;
   },
@@ -177,6 +192,7 @@ const api = {
     if (settings.mode !== "single") {
       fail(`capture() records once in single mode, use start() for ${settings.mode}`);
     }
+    checkSetUp();
     const outcome = await actions.start();
     if (outcome !== "done") {
       fail(outcome === "stopped" ? "stopped" : (getState().error ?? "recording failed"));
@@ -187,6 +203,7 @@ const api = {
   },
 
   start() {
+    checkSetUp();
     const { mode } = getState().settings;
     void actions.start();
     log({ kind: "start", mode });

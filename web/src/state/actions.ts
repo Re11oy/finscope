@@ -83,10 +83,15 @@ export function stop(): void {
 }
 
 export function configure(patch: Partial<Settings>, byAgent = false): void {
-  if (Object.keys(patch).some((key) => key !== "hidden")) {
+  const keys = Object.keys(patch) as (keyof Settings)[];
+  const { settings } = getState();
+  if (
+    keys.some(
+      (key) => key !== "hidden" && JSON.stringify(patch[key]) !== JSON.stringify(settings[key]),
+    )
+  ) {
     stop();
   }
-  const keys = Object.keys(patch) as (keyof Settings)[];
   const others = getState().agentSet.filter((key) => !keys.includes(key));
   setState({
     settings: { ...getState().settings, ...patch },
@@ -157,6 +162,7 @@ export function switchDevice(device: Device): void {
     selection: null,
     cursor: null,
     notes: [],
+    agentSet: [],
   });
   if (device.kind === "demo") {
     void start();

@@ -13,6 +13,7 @@ function agentCommand(): string {
     `1. Read the skill at ${skill} and follow it.`,
     "2. Open the page in a browser you can run JavaScript in and call finscope.state().",
     '3. If state().device.kind is "demo", ask me to click Connect Flipper on the page once: only a person can pick the USB port.',
+    "4. Run every experiment yourself: set it up, record and read the data on the page. I only wire the board, click Connect Flipper and press its buttons.",
   ].join("\n");
 }
 
