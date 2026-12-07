@@ -45,7 +45,7 @@ You run every experiment yourself. The person only wires the board, clicks Conne
 2. For each experiment call `configure()` with every setting: `mode`, `duration`, `trigger`, `preTrigger`, `analog`, `hidden` (hide the channels without a wire). The page starts with settings for the demo signal. `capture()` and `start()` refuse until you have set each one since the Flipper connected.
 3. Name the channels after what they carry.
 4. Trigger on the line that starts the event, keep 10-20% before it, pick the shortest duration that fits. Use `trigger: null` when there is no event to wait for.
-5. If the event needs the person, such as a pressed button, ask them to hold it and wait for their answer. Then `await capture()`, then `measure()`. Use `read()` only for exact edge times.
+5. If the event needs the person: for a state that lasts, such as a held button, ask them to hold it, wait for their answer, then `await capture()`. For a one-time event you trigger on, such as the press itself, set `mode: "single"`, call `start()` first, then ask for it and wait until `state().run` is `idle`; if `state().error` is not `null`, the recording failed and the capture on the page is the old one. Then `measure()`. Use `read()` only for exact edge times.
 6. Report findings with `addNote()` at the exact time, in `state().language`.
 
 ## Limits

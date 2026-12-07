@@ -13,3 +13,7 @@ Words: the **app** runs on the Flipper, the **interface** is the web page.
 - Lint and format are strict from day one: `npm run check` in `web` must pass.
 - A mistake or correction that repeats becomes a lint rule.
 - Work locally. Do not deploy.
+
+# Pull requests
+
+- Before merging, loop with Greptile: wait for its review, read every comment, fix or answer each one, resolve the threads, push, and repeat until it gives 5/5 with no open comments, at most 5 rounds. `greploop` from [greptileai/skills](https://github.com/greptileai/skills) does this loop.
