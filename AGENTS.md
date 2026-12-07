@@ -16,4 +16,4 @@ Words: the **app** runs on the Flipper, the **interface** is the web page.
 
 # Pull requests
 
-- Before merging, wait until every review on the pull request has finished, Greptile included, and read all its comments. Fix or answer each one first.
+- Before merging, loop with Greptile: wait for its review, read every comment, fix or answer each one, resolve the threads, push, and repeat until it gives 5/5 with no open comments, at most 5 rounds. `greploop` from [greptileai/skills](https://github.com/greptileai/skills) does this loop.
