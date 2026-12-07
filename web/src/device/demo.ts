@@ -1,11 +1,10 @@
 import type { Capture, DigitalTrace, Level, Trace } from "../core/signal";
 import { edgesBefore, edgesUpTo, findEdge } from "../core/signal";
 import type { CaptureRequest, ChannelInfo, Device, Reading } from "./device";
+import { lastReadings } from "./device";
 
 const FRAME = 0.1;
 const SAMPLE_RATE = 20_000;
-const LIVE_WINDOW = 0.1;
-const RIPPLE = 0.015;
 
 const channels: readonly ChannelInfo[] = [
   { id: "A0", kind: "analog", name: "VOUT", port: "PA7", pin: 2 },
@@ -116,7 +115,7 @@ async function capture(request: CaptureRequest, signal: AbortSignal): Promise<Ca
   }
   const end = start + request.duration;
   await sleep(end - now(), signal);
-  return {
+  const result = {
     duration: request.duration,
     trigger: request.trigger === null ? null : request.preTrigger * request.duration,
     traces: Object.fromEntries(
@@ -125,19 +124,13 @@ async function capture(request: CaptureRequest, signal: AbortSignal): Promise<Ca
         .map((channel) => [channel.id, trace(channel, start, end)]),
     ),
   };
+  live = { ...live, ...lastReadings(result) };
+  return result;
 }
 
-function reading(channel: ChannelInfo, time: number): Reading | null {
-  if (!connected(channel)) {
-    return null;
-  }
-  if (channel.kind === "analog") {
-    const value = volts(time);
-    return { value, active: Math.abs(value - volts(time - LIVE_WINDOW)) > RIPPLE };
-  }
-  const recent = digitalTrace(channel.id, time - LIVE_WINDOW, time);
-  return { value: (recent.initial + recent.edges.length) % 2, active: recent.edges.length > 0 };
-}
+let live: Record<string, Reading | null> = Object.fromEntries(
+  channels.map((channel) => [channel.id, connected(channel) ? { value: 0, active: false } : null]),
+);
 
 export const demoDevice: Device = {
   kind: "demo",
@@ -149,10 +142,7 @@ export const demoDevice: Device = {
   durations: [0.01, 0.1, 1],
   channels,
   capture,
-  read: () => {
-    const time = now();
-    return Object.fromEntries(channels.map((channel) => [channel.id, reading(channel, time)]));
-  },
+  read: () => live,
   counts: () => ({ captures: 0, events: 0 }),
   disconnect: () => undefined,
 };

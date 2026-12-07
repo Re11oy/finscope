@@ -16,8 +16,9 @@ import {
 } from "../core/protocol";
 import type { AppCounts } from "../core/screen";
 import type { Capture } from "../core/signal";
-import { levelAt, withTrigger } from "../core/signal";
+import { withTrigger } from "../core/signal";
 import type { CaptureRequest, ChannelInfo, Device, Reading } from "./device";
+import { lastReadings } from "./device";
 
 export const FLIPPER_USB: SerialPortFilter = { usbVendorId: 0x0483, usbProductId: 0x5740 };
 export const PROTOCOL_VERSIONS: readonly number[] = [1, ANALOG_VERSION];
@@ -155,10 +156,16 @@ function withAnalog(capture: Capture, bytes: Uint8Array): Capture {
     : { ...capture, traces: { [analogChannel.id]: trace, ...capture.traces } };
 }
 
-export type Opened = Device | "noApp" | "outdated";
+export type Opened = Device | "busy" | "noApp" | "outdated";
 
 export async function openFlipper(port: SerialPort, onClose: () => void): Promise<Opened> {
-  await port.open({ baudRate: BAUD_RATE });
+  const opened = await port.open({ baudRate: BAUD_RATE }).then(
+    () => true,
+    () => false,
+  );
+  if (!opened) {
+    return "busy";
+  }
   if (!port.readable) {
     await port.close();
     return "noApp";
@@ -179,17 +186,6 @@ export async function openFlipper(port: SerialPort, onClose: () => void): Promis
   let live: Record<string, Reading> = Object.fromEntries(
     channels.map(({ id }) => [id, { value: 0, active: false }]),
   );
-
-  function remember(capture: Capture): void {
-    live = Object.fromEntries(
-      Object.entries(capture.traces).map(([id, trace]) => [
-        id,
-        trace.kind === "digital"
-          ? { value: levelAt(trace, capture.duration), active: trace.edges.length > 0 }
-          : { value: trace.samples.at(-1) ?? 0, active: false },
-      ]),
-    );
-  }
 
   let counts: AppCounts = { captures: 0, events: 0 };
 
@@ -215,7 +211,7 @@ export async function openFlipper(port: SerialPort, onClose: () => void): Promis
     for (;;) {
       const raw = await once(request.duration * 1000, analog);
       signal.throwIfAborted();
-      remember(raw);
+      live = { ...live, ...lastReadings(raw) };
       const { trigger } = request;
       const fired =
         trigger &&

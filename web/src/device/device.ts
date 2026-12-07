@@ -1,5 +1,6 @@
 import type { AppCounts } from "../core/screen";
 import type { Capture, EdgeKind } from "../core/signal";
+import { levelAt } from "../core/signal";
 
 export interface ChannelInfo {
   readonly id: string;
@@ -39,6 +40,17 @@ export interface Device {
   read(): Readonly<Record<string, Reading | null>>;
   counts(): AppCounts;
   disconnect(): void;
+}
+
+export function lastReadings(capture: Capture): Record<string, Reading> {
+  return Object.fromEntries(
+    Object.entries(capture.traces).map(([id, trace]) => [
+      id,
+      trace.kind === "digital"
+        ? { value: levelAt(trace, capture.duration), active: trace.edges.length > 0 }
+        : { value: trace.samples.at(-1) ?? 0, active: false },
+    ]),
+  );
 }
 
 export const hasAnalog = (device: Device): boolean =>

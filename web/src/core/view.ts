@@ -24,6 +24,12 @@ export function clampView(view: Span, duration: number): Span {
   return { from, to: from + span };
 }
 
+export function clipSpan(span: Span, duration: number): Span | null {
+  const from = Math.max(span.from, 0);
+  const to = Math.min(span.to, duration);
+  return from < to ? { from, to } : null;
+}
+
 export const timeToX = (time: number, view: Span, width: number): number =>
   ((time - view.from) / (view.to - view.from)) * width;
 

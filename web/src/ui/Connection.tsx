@@ -18,6 +18,7 @@ export const linkTone: Record<Link, Tone> = {
   unsupported: "bad",
   idle: "off",
   connecting: "wait",
+  busy: "bad",
   noApp: "bad",
   outdated: "bad",
   connected: "ok",

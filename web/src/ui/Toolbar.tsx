@@ -37,6 +37,30 @@ const captureLabel: Record<Run, (messages: Messages) => string> = {
   roll: (messages) => messages.stop,
 };
 
+function Hint() {
+  const messages = useMessages();
+  const settings = useStore((state) => state.settings);
+  const names = useStore((state) => state.names);
+  const error = useStore((state) => state.error);
+  if (error) {
+    return (
+      <p className="basis-full text-red">
+        {messages.log.error} {error}
+      </p>
+    );
+  }
+  const { trigger, mode } = settings;
+  const startHint =
+    trigger && mode !== "roll"
+      ? messages.startOn(names[trigger.channel] ?? trigger.channel, trigger.edge)
+      : messages.startNow;
+  return (
+    <p className="basis-full text-mute">
+      {startHint} {messages.modeHints[mode]}
+    </p>
+  );
+}
+
 export function Toolbar() {
   const messages = useMessages();
   const device = useDevice();
@@ -51,17 +75,12 @@ export function Toolbar() {
   const marked = (key: keyof Settings) => agentSet.includes(key) && messages.setByAgent;
   const busy = run !== "idle";
   const edge = settings.trigger?.edge ?? "fall";
-  const triggered = settings.trigger !== null && settings.mode !== "roll";
-  const startHint =
-    settings.trigger && triggered
-      ? messages.startOn(names[settings.trigger.channel] ?? settings.trigger.channel, edge)
-      : messages.startNow;
 
   return (
     <div className="card flex flex-wrap items-end gap-5.5 px-4.5 py-4">
       <button type="button" onClick={() => (busy ? stop() : void start())} className="action">
         <i className={`size-2.5 rounded-full bg-[#222] ${busy ? "animate-pulse" : ""}`} />
-        {captureLabel[run](messages)}
+        {run === "waiting" && !settings.trigger ? messages.recording : captureLabel[run](messages)}
       </button>
       <Field label={messages.mode} badge={marked("mode")}>
         <Segments
@@ -106,7 +125,8 @@ export function Toolbar() {
             }
           />
           <Segments
-            value={edge}
+            value={settings.trigger ? edge : null}
+            disabled={!settings.trigger}
             options={edges.map((kind) => ({
               value: kind,
               label: messages.edges[kind],
@@ -135,9 +155,7 @@ export function Toolbar() {
           />
         </div>
       </Field>
-      <p className="basis-full text-mute">
-        {startHint} {messages.modeHints[settings.mode]}
-      </p>
+      <Hint />
     </div>
   );
 }

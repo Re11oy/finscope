@@ -27,6 +27,7 @@ References to compare against: sigrok `libsigrokdecode` decoders `timing` (perio
 ## View (`view.ts`)
 
 - zoom keeps the time under the cursor in place: `from = anchor − ratio · span`, where `ratio` is the cursor position inside the old view.
+- a span asked for by the agent is trimmed to `0 … duration`; nothing left means an error.
 - ruler steps follow the 1-2-5 series (Heckbert's nice numbers, as in D3 ticks).
 
 ## Export (`export.ts`)

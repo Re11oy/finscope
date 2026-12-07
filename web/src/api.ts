@@ -9,6 +9,7 @@ import {
   measureDigital,
   totalEdges,
 } from "./core/signal";
+import { clipSpan } from "./core/view";
 import type { Trigger } from "./device/device";
 import { hasAnalog } from "./device/device";
 import type { Mode } from "./i18n";
@@ -40,10 +41,17 @@ function loaded(): Capture {
 
 function spanOf(input: Partial<Span> | undefined, capture: Capture): Span {
   const span = { from: input?.from ?? 0, to: input?.to ?? capture.duration };
-  if (!(span.from >= 0 && span.to <= capture.duration && span.from < span.to)) {
-    fail(`span must satisfy 0 <= from < to <= ${capture.duration}`);
-  }
-  return span;
+  return (
+    clipSpan(span, capture.duration) ??
+    fail(`span must overlap 0 ... ${capture.duration} with from < to`)
+  );
+}
+
+let lastNote = 0;
+
+function noteIndex(id: number): number {
+  const index = getState().notes.findIndex((note) => note.id === id);
+  return index < 0 ? fail(`unknown note ${id}`) : index;
 }
 
 function checkTrigger(trigger: Trigger): void {
@@ -107,21 +115,24 @@ function measureTrace(trace: Trace, span: Span): DigitalMeasurement | AnalogMeas
 }
 
 function state() {
-  const { settings, names, run, capture, view, markers, selection, notes } = getState();
+  const { settings, names, run, capture, error, view, markers, selection, notes, language } =
+    getState();
   const { kind, name, firmware, app, maxEdges, maxVolts, durations, read } = device();
   const live = read();
   return {
     device: { kind, name, firmware, app, link: getState().link },
+    language,
     limits: { maxEdges, maxVolts, durations, analog: hasAnalog(device()) },
     channels: visibleChannels(getState()).map((channel) => ({
       ...channel,
       name: names[channel.id] ?? channel.id,
       hidden: settings.hidden.includes(channel.id),
-      connected: live[channel.id] !== null,
+      connected: kind === "flipper" ? null : live[channel.id] !== null,
       value: live[channel.id]?.value ?? null,
     })),
     settings,
     run,
+    error,
     capture: capture && {
       duration: capture.duration,
       trigger: capture.trigger,
@@ -164,17 +175,45 @@ const api = {
   async capture() {
     const { settings } = getState();
     if (settings.mode !== "single") {
-      fail("capture() records once: configure({ mode: 'single' }) first");
+      fail(`capture() records once in single mode, use start() for ${settings.mode}`);
     }
-    await actions.start();
+    const outcome = await actions.start();
+    if (outcome !== "done") {
+      fail(outcome === "stopped" ? "stopped" : (getState().error ?? "recording failed"));
+    }
     const capture = loaded();
     log({ kind: "capture", edges: totalEdges(capture) }, { from: 0, to: capture.duration });
     return state().capture;
   },
 
+  start() {
+    const { mode } = getState().settings;
+    void actions.start();
+    log({ kind: "start", mode });
+  },
+
   stop() {
     actions.stop();
     log({ kind: "stop" });
+  },
+
+  async levels() {
+    const { run, settings } = getState();
+    if (run !== "idle") {
+      fail("a recording is running, call stop() first");
+    }
+    const request = {
+      duration: Math.min(...device().durations),
+      trigger: null,
+      preTrigger: 0,
+      analog: settings.analog,
+    };
+    await device().capture(request, new AbortController().signal);
+    const values = Object.fromEntries(
+      visibleChannels(getState()).map(({ id }) => [id, device().read()[id]?.value ?? null]),
+    );
+    log({ kind: "levels", values });
+    return values;
   },
 
   measure(span?: Partial<Span>) {
@@ -204,7 +243,8 @@ const api = {
 
   setMarkers(markers: Span) {
     actions.setMarkers(spanOf(markers, loaded()));
-    log({ kind: "markers", span: markers, origin: origin() }, markers);
+    const span = getState().markers;
+    log({ kind: "markers", span, origin: origin() }, span);
   },
 
   addNote(note: Pick<Note, "time" | "title" | "text">) {
@@ -213,7 +253,8 @@ const api = {
       fail(`note.time must be between 0 and ${loaded().duration}`);
     }
     const { notes } = getState();
-    const id = (notes.at(-1)?.id ?? 0) + 1;
+    lastNote += 1;
+    const id = lastNote;
     setState({
       notes: [
         ...notes,
@@ -223,6 +264,25 @@ const api = {
     actions.focusNote(time);
     log({ kind: "note", id }, getState().view);
     return id;
+  },
+
+  updateNote(id: number, patch: Partial<Pick<Note, "time" | "title" | "text">>) {
+    const index = noteIndex(id);
+    const { time } = patch;
+    if (time !== undefined && !(time >= 0 && time <= loaded().duration)) {
+      fail(`note.time must be between 0 and ${loaded().duration}`);
+    }
+    const notes = [...getState().notes];
+    const note = notes[index] as Note;
+    notes[index] = {
+      id,
+      time: time ?? note.time,
+      title: patch.title === undefined ? note.title : String(patch.title),
+      text: patch.text === undefined ? note.text : String(patch.text),
+    };
+    setState({ notes });
+    log({ kind: "updateNote", id });
+    return notes[index];
   },
 
   removeNote(id: number) {

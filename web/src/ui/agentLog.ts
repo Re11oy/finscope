@@ -5,6 +5,13 @@ import type { LogEvent, Settings } from "../state/store";
 
 type Names = Readonly<Record<string, string>>;
 
+const formatLevel = (id: string, value: number | null): string => {
+  if (value === null) {
+    return "—";
+  }
+  return id.startsWith("A") ? `${value.toFixed(2)} V` : String(value);
+};
+
 const edgeArrow = { rise: "↑", fall: "↓" } as const;
 
 function describeHidden(
@@ -44,6 +51,8 @@ export function describe(event: LogEvent, messages: Messages, names: Names): str
       return describeSettings(event.patch, messages, names);
     case "capture":
       return log.captured(event.edges);
+    case "start":
+      return `${log.started} · ${messages.modes[event.mode]}`;
     case "stop":
       return log.stopped;
     case "measure":
@@ -63,6 +72,14 @@ export function describe(event: LogEvent, messages: Messages, names: Names): str
     }
     case "note":
       return `${log.note} N${event.id}`;
+    case "error":
+      return `${log.error} ${event.message}`;
+    case "updateNote":
+      return `${log.updatedNote} N${event.id}`;
+    case "levels":
+      return `${log.levels} ${Object.entries(event.values)
+        .map(([id, value]) => `${names[id] ?? id} ${formatLevel(id, value)}`)
+        .join(" · ")}`;
     case "removeNote":
       return `${log.removedNote} N${event.id}`;
     default:

@@ -42,6 +42,7 @@ export function Setup() {
   const connected = link === "connected";
   const agent = useAgentActivity();
   const usb = link === "noApp" || link === "outdated" || connected;
+  const appLink = link === "busy" ? "idle" : link;
   return (
     <div className="flex min-h-screen items-center justify-center px-7 py-10">
       <div className="flex w-full max-w-[720px] flex-col gap-6">
@@ -72,9 +73,9 @@ export function Setup() {
           <Row
             label={messages.flipperApp}
             icon={<Package {...iconProps} />}
-            tone={linkTone[link]}
+            tone={linkTone[appLink]}
             status={
-              connected ? `${messages.appStatus.connected} · v${app}` : messages.appStatus[link]
+              connected ? `${messages.appStatus.connected} · v${app}` : messages.appStatus[appLink]
             }
           >
             {connected ? (

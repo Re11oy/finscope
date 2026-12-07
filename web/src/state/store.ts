@@ -31,12 +31,15 @@ export interface Note {
 export type LogEvent =
   | { readonly kind: "configure"; readonly patch: Partial<Settings> }
   | { readonly kind: "capture"; readonly edges: number }
+  | { readonly kind: "start"; readonly mode: Mode }
   | { readonly kind: "stop" }
   | { readonly kind: "measure" | "read"; readonly channels: readonly string[] }
   | { readonly kind: "rename"; readonly channel: string; readonly name: string }
   | { readonly kind: "view" | "markers"; readonly span: Span; readonly origin: number }
-  | { readonly kind: "note" | "removeNote"; readonly id: number }
-  | { readonly kind: "export"; readonly format: ExportFormat };
+  | { readonly kind: "note" | "updateNote" | "removeNote"; readonly id: number }
+  | { readonly kind: "levels"; readonly values: Readonly<Record<string, number | null>> }
+  | { readonly kind: "export"; readonly format: ExportFormat }
+  | { readonly kind: "error"; readonly message: string };
 
 export interface LogEntry {
   readonly at: number;
@@ -46,7 +49,14 @@ export interface LogEntry {
 
 export type Run = "idle" | "waiting" | "repeat" | "roll";
 
-export type Link = "unsupported" | "idle" | "connecting" | "noApp" | "outdated" | "connected";
+export type Link =
+  | "unsupported"
+  | "idle"
+  | "connecting"
+  | "busy"
+  | "noApp"
+  | "outdated"
+  | "connected";
 
 export const SETUP_KEY = "finscope.setup";
 
@@ -60,6 +70,7 @@ export interface State {
   readonly names: Readonly<Record<string, string>>;
   readonly run: Run;
   readonly capture: Capture | null;
+  readonly error: string | null;
   readonly view: Span;
   readonly markers: Span;
   readonly selection: Selection | null;
@@ -97,6 +108,7 @@ export const useStore = create<State>(() => ({
   names: channelNames(demoDevice),
   run: "idle",
   capture: null,
+  error: null,
   view: { from: 0, to: duration },
   markers: { from: duration * 0.3, to: duration * 0.32 },
   selection: null,

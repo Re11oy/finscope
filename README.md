@@ -42,8 +42,14 @@ Start the app, connect the Flipper over USB and open [finscope.talaluev.me](http
 | D6 | PA6 | 3 |
 | D7 | PA7 | 2 |
 | GND | | 8, 11, 18 |
+| 3.3 V out | | 9 |
+| 5 V out | | 1 |
 
 A0 and D7 share pin 2: the Analog switch picks one.
+
+Connect a GND pin to the ground of the board under test. The digital inputs are 3.3 V logic: put a divider in front of 5 V signals. A0 reads 0 to 2.5 V.
+
+Pin 9 gives 3.3 V, up to 1.2 A, and is on by default; it drops for a moment when the Flipper mounts the SD card or updates its firmware. Pin 1 gives 5 V from USB while the cable is plugged in, so it is there whenever Finscope runs.
 
 ## Agent
 

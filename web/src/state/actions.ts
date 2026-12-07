@@ -46,16 +46,28 @@ async function record(signal: AbortSignal): Promise<void> {
   } while (settings.mode === "repeat" && !signal.aborted);
 }
 
-export async function start(): Promise<void> {
+export type Outcome = "done" | "stopped" | "failed";
+
+function failed(error: unknown): void {
+  const message = error instanceof Error ? error.message : String(error);
+  const entry = { at: Date.now(), event: { kind: "error", message } as const, focus: null };
+  setState({ error: message, log: [...getState().log, entry] });
+}
+
+export async function start(): Promise<Outcome> {
   stop();
+  setState({ notes: [], error: null });
   const controller = new AbortController();
   abort = controller;
   try {
     await record(controller.signal);
+    return controller.signal.aborted ? "stopped" : "done";
   } catch (error) {
-    if (!controller.signal.aborted) {
-      throw error;
+    if (controller.signal.aborted) {
+      return "stopped";
     }
+    failed(error);
+    return "failed";
   } finally {
     if (abort === controller) {
       abort = null;

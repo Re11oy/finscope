@@ -1,5 +1,14 @@
 import { describe, expect, it } from "vitest";
-import { clampView, MIN_SPAN, niceStep, panView, timeToX, xToTime, zoomView } from "./view";
+import {
+  clampView,
+  clipSpan,
+  MIN_SPAN,
+  niceStep,
+  panView,
+  timeToX,
+  xToTime,
+  zoomView,
+} from "./view";
 
 describe("zoomView", () => {
   it("keeps the anchor time under the cursor", () => {
@@ -27,6 +36,13 @@ describe("panView", () => {
 describe("clampView", () => {
   it("orders the ends and keeps them inside the capture", () => {
     expect(clampView({ from: 0.08, to: -1 }, 0.1)).toEqual({ from: 0, to: 0.1 });
+  });
+});
+
+describe("clipSpan", () => {
+  it("trims the span to the capture and drops an empty one", () => {
+    expect(clipSpan({ from: -0.01, to: 0.5 }, 0.1)).toEqual({ from: 0, to: 0.1 });
+    expect(clipSpan({ from: 0.2, to: 0.5 }, 0.1)).toBeNull();
   });
 });
 

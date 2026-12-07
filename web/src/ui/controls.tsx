@@ -20,7 +20,10 @@ export function Segments<Value extends string>({
   options,
   onChange,
   disabled = false,
-}: ChoiceProps<Value> & { readonly disabled?: boolean }) {
+}: Omit<ChoiceProps<Value>, "value"> & {
+  readonly value: Value | null;
+  readonly disabled?: boolean;
+}) {
   return (
     <div className={`inline-flex rounded-pill bg-panel p-[3px] ${disabled ? "opacity-50" : ""}`}>
       {options.map((option) => (

@@ -1,24 +1,13 @@
 import { Unplug } from "lucide-react";
-import { useEffect, useState } from "react";
+import { useState } from "react";
 import { formatVolts } from "../core/format";
 import { levelAt, voltageAt } from "../core/signal";
-import type { ChannelInfo, Device, Reading } from "../device/device";
+import type { ChannelInfo, Reading } from "../device/device";
 import { rename } from "../state/actions";
 import { useDevice, useMessages, useStore, useTracks } from "../state/store";
 import { iconProps } from "./controls";
 import { layoutRows, RULER } from "./layout";
 import { channelColor } from "./palette";
-
-const POLL_MS = 100;
-function useLive(device: Device) {
-  const [live, setLive] = useState(device.read);
-  useEffect(() => {
-    setLive(device.read());
-    const timer = setInterval(() => setLive(device.read()), POLL_MS);
-    return () => clearInterval(timer);
-  }, [device]);
-  return live;
-}
 
 function useValueAtCursor(channel: ChannelInfo): number | null {
   return useStore(({ capture, cursor }) => {
@@ -67,7 +56,8 @@ function Value({ channel, reading }: { readonly channel: ChannelInfo; readonly r
 export function ChannelList() {
   const messages = useMessages();
   const device = useDevice();
-  const live = useLive(device);
+  useStore((state) => state.capture);
+  const live = device.read();
   const rows = layoutRows(useTracks());
   return (
     <div className="border-r border-line2">
