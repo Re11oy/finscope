@@ -13,3 +13,7 @@ Words: the **app** runs on the Flipper, the **interface** is the web page.
 - Lint and format are strict from day one: `npm run check` in `web` must pass.
 - A mistake or correction that repeats becomes a lint rule.
 - Work locally. Do not deploy.
+
+# Pull requests
+
+- Before merging, wait until every review on the pull request has finished, Greptile included, and read all its comments. Fix or answer each one first.
