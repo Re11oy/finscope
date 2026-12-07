@@ -39,11 +39,14 @@ Times are seconds from the start of the capture, voltages are volts. A span `{ f
 
 ## How to work
 
+You run every experiment yourself. The person only wires the board, clicks Connect Flipper and presses buttons on the board. Never ask them to change settings, click Capture or export a file: read the data with `measure()` and `read()`.
+
 1. `state()` first. Use channels with a wire on them; on a real Flipper `connected` is `null`, so ask the person which pins are wired.
-2. Name the channels after what they carry.
-3. Trigger on the line that starts the event, keep 10-20% before it, pick the shortest duration that fits.
-4. `await capture()`, then `measure()`. Use `read()` only for exact edge times.
-5. Report findings with `addNote()` at the exact time, in `state().language`.
+2. For each experiment call `configure()` with every setting: `mode`, `duration`, `trigger`, `preTrigger`, `analog`, `hidden` (hide the channels without a wire). The page starts with settings for the demo signal. `capture()` and `start()` refuse until you have set each one since the Flipper connected.
+3. Name the channels after what they carry.
+4. Trigger on the line that starts the event, keep 10-20% before it, pick the shortest duration that fits. Use `trigger: null` when there is no event to wait for.
+5. If the event needs the person, such as a pressed button, ask them to hold it and wait for their answer. Then `await capture()`, then `measure()`. Use `read()` only for exact edge times.
+6. Report findings with `addNote()` at the exact time, in `state().language`.
 
 ## Limits
 
@@ -55,7 +58,9 @@ Times are seconds from the start of the capture, voltages are volts. A span `{ f
 ## Example
 
 ```js
-finscope.configure({ mode: "single", duration: 0.1, trigger: { channel: "D2", edge: "fall" }, preTrigger: 0.2 });
+finscope.configure({ mode: "single", duration: 0.1, trigger: { channel: "D2", edge: "fall" }, preTrigger: 0.2, analog: false, hidden: ["D3", "D4", "D5", "D6", "D7"] });
+finscope.rename("D0", "DATA");
+finscope.rename("D2", "CS");
 await finscope.capture();
 const { D0 } = finscope.measure();
 finscope.addNote({ time: 0.0412, title: "Short pulse on DATA", text: "7 us low pulse while CS is active." });
