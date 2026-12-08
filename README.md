@@ -1,6 +1,6 @@
 # Finscope
 
-Logic analyzer and oscilloscope for Flipper Zero, in the browser: **[finscope.talaluev.me](https://finscope.talaluev.me)**
+Logic analyzer and oscilloscope for Flipper Zero, in the browser.
 
 [![Interface](https://github.com/Re11oy/finscope/actions/workflows/interface.yml/badge.svg)](https://github.com/Re11oy/finscope/actions/workflows/interface.yml)
 [![Flipper app](https://github.com/Re11oy/finscope/actions/workflows/flipper-app.yml/badge.svg)](https://github.com/Re11oy/finscope/actions/workflows/flipper-app.yml)
@@ -21,12 +21,23 @@ The Flipper records its GPIO pins and sends them over USB. The web page draws th
 
 What it does not do: inputs above 3.3 V, protocol decoding, a hardware trigger (the page finds the edge in each recording and records again until it is there).
 
-## Install the app
+## Run it
 
-- From [Flipper Apps](https://lab.flipper.net/apps/finscope): GPIO → Finscope.
-- Or take `finscope.fap` from [Releases](https://github.com/Re11oy/finscope/releases) and copy it to `apps/GPIO` on the SD card.
+You need Node.js 22.12 or newer and Chrome or Edge (Web Serial).
 
-Start the app, connect the Flipper over USB and open [finscope.talaluev.me](https://finscope.talaluev.me) in Chrome or Edge (Web Serial). Back exits the app and gives the USB port back.
+1. Install the app on the Flipper from [Flipper Apps](https://lab.flipper.net/apps/finscope) (GPIO → Finscope), or copy `finscope.fap` from [Releases](https://github.com/Re11oy/finscope/releases) to `apps/GPIO` on the SD card.
+2. Start the interface:
+
+   ```
+   git clone https://github.com/Re11oy/finscope.git
+   cd finscope/web
+   npm ci
+   npm run dev
+   ```
+
+3. Open http://localhost:5173 in Chrome or Edge, start Finscope on the Flipper, connect it over USB and click Connect Flipper. Back exits the app and gives the USB port back.
+
+A hosted copy of the same interface, built from `main`, is at [finscope.talaluev.me](https://finscope.talaluev.me) for when you do not want to run it yourself.
 
 ## Pins
 
@@ -55,7 +66,7 @@ Pin 9 gives 3.3 V, up to 1.2 A, and is on by default; it drops for a moment when
 
 An AI agent can drive the page: set up a capture, record, measure and pin findings as notes on the timeline.
 
-- Give the agent the page link. The page points it to its instructions, the skill [skill/finscope/SKILL.md](skill/finscope/SKILL.md), served at [finscope.talaluev.me/finscope/SKILL.md](https://finscope.talaluev.me/finscope/SKILL.md). The setup screen also has a command to copy into the agent.
+- Give the agent the link to your page, local (http://localhost:5173) or hosted. The page points it to its instructions, the skill [skill/finscope/SKILL.md](skill/finscope/SKILL.md), served at `/finscope/SKILL.md` on the same address. The setup screen also has a command to copy into the agent.
 - The agent works in a browser that runs JavaScript, through `window.finscope`: `state()`, `configure()`, `capture()`, `measure()`, `read()`, `addNote()` and the rest listed in the skill. Everything it does shows up in the Agent panel.
 - Only a person can pick the Flipper's USB port: click Connect Flipper once when the agent asks.
 
@@ -63,8 +74,6 @@ An AI agent can drive the page: set up a capture, record, measure and pin findin
 
 ```
 cd web
-npm install
-npm run dev
 npm run check
 ```
 
