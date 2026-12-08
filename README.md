@@ -23,7 +23,7 @@ What it does not do: inputs above 3.3 V, protocol decoding, a hardware trigger (
 
 ## Run it
 
-You need Node.js 22.12 or newer and Chrome or Edge (Web Serial).
+You need Node.js 24.22+ (or 22.23+, 26.12+) and Chrome or Edge (Web Serial).
 
 1. Install the app on the Flipper from [Flipper Apps](https://lab.flipper.net/apps/finscope) (GPIO → Finscope), or copy `finscope.fap` from [Releases](https://github.com/Re11oy/finscope/releases) to `apps/GPIO` on the SD card.
 2. Start the interface:
