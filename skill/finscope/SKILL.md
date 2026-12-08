@@ -9,7 +9,7 @@ Finscope is a web page that shows what a Flipper Zero sees on its GPIO pins. You
 
 ## Connect
 
-1. Open the Finscope page you were given (by default https://finscope.talaluev.me) in a browser you can run JavaScript in.
+1. Open the Finscope page you were given, local (such as http://localhost:5173) or hosted (https://finscope.talaluev.me), in a browser you can run JavaScript in.
 2. Run `finscope.state()`.
 3. `state().device.kind` is `demo` (test signal) or `flipper`. Without a Flipper, `state().device.link` says why: `idle` (not connected), `busy` (port open in another tab or program), `noApp` (start Apps -> GPIO -> Finscope on the Flipper; if it is missing, install `finscope.fap` from https://github.com/Re11oy/finscope/releases), `outdated` (update the app), `unsupported` (use Chrome or Edge).
 4. Only a person can pick the USB port: ask them to click Connect Flipper once.
