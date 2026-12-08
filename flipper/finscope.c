@@ -59,8 +59,8 @@ static void cdc_rx(void* ctx) {
     furi_thread_flags_set(furi_thread_get_id(app->worker), EvtRx);
 }
 static void cdc_state(void* ctx, CdcState s) {
-    UNUSED(ctx);
-    UNUSED(s);
+    App* app = ctx;
+    if(s == CdcStateDisconnected) furi_semaphore_release(app->tx_sem);
 }
 static void cdc_ctrl(void* ctx, CdcCtrlLine l) {
     UNUSED(ctx);
@@ -78,26 +78,20 @@ static CdcCallbacks cdc_cb = {
     .config_callback = cdc_cfg,
 };
 
-static void usb_send(App* app, const uint8_t* data, size_t len) {
-    static uint8_t pkt[PKT];
-    while(len) {
-        size_t n = len > PKT ? PKT : len;
-        memcpy(pkt, data, n);
-        if(furi_semaphore_acquire(app->tx_sem, 500) != FuriStatusOk) return;
-        furi_hal_cdc_send(VCP_CH, pkt, n);
-        data += n;
-        len -= n;
-    }
-}
-
 typedef struct {
     App* app;
     uint8_t buf[PKT];
     size_t n;
     size_t total;
+    bool failed;
 } Out;
 static void out_flush(Out* o) {
-    if(o->n) usb_send(o->app, o->buf, o->n);
+    if(o->n && !o->failed) {
+        if(furi_semaphore_acquire(o->app->tx_sem, 500) == FuriStatusOk)
+            furi_hal_cdc_send(VCP_CH, o->buf, o->n);
+        else
+            o->failed = true;
+    }
     o->n = 0;
 }
 /* A reply must not end on a full 64-byte packet: the host would wait for more. */
@@ -254,7 +248,6 @@ static int32_t worker(void* ctx) {
                 memmove(buf, buf + 8, have - 8);
                 have -= 8;
             }
-            if(have > PKT) have = 0;
         }
     }
     return 0;
